@@ -8,6 +8,7 @@ import {
   calculate,
   calculateCoating,
   measurementOverWires,
+  plugGage,
   wireConstant,
 } from "../engine/src/index.js";
 import type { ThreadFamily, ThreadResult, Limits, CoatingResult } from "../engine/src/index.js";
@@ -176,7 +177,7 @@ function convToNative(v: number): number {
 // Inputs the user types in the CURRENT display unit (they are convToNative'd for calculation).
 // When the display unit changes we rescale their numbers so a physical size is not silently
 // reinterpreted — e.g. a 0.24" thread mill must not become a 0.24 mm one on switching to metric.
-const DISPLAY_UNIT_INPUT_IDS = ["altWire", "coatThk", "coatTol", "tmDia", "tmFlat"];
+const DISPLAY_UNIT_INPUT_IDS = ["altWire", "coatThk", "coatTol", "tmDia", "tmFlat", "gageWire"];
 let lastDisplayUnit: "inch" | "metric" = "inch";
 function syncDisplayUnitInputs(): void {
   const now = displayUnits();
@@ -284,6 +285,7 @@ function render(rExt: ThreadResult | null, rInt: ThreadResult | null, src: Threa
   if (rExt) renderWires(rExt, coatExt);
   else blankFields(WIRE_FIELD_IDS);
   renderCoating(rExt, rInt);
+  renderPlugGage(rInt);
   // Highlight Starts/Lead panel when multi-start or a custom length of engagement is set.
   const startsChanged = (src.starts ?? 1) !== 1 || $<HTMLInputElement>("loe").value.trim() !== "";
   $("panel-starts").classList.toggle("changed", startsChanged);
@@ -360,6 +362,49 @@ function renderWires(r: ThreadResult, coatExt: CoatingResult | null): void {
   const changed = altSet || useCoat;
   maxBox.classList.toggle("changed", changed);
   minBox.classList.toggle("changed", changed);
+}
+
+/** One more decimal than the other panels: gage tolerances start at 0.0002" (0.005 mm). */
+const fmtGage = (v: number): string => conv(v).toFixed(displayUnits() === "metric" ? 4 : 5);
+
+/** GO / NO-GO plug gage sizes and wires for the selected internal thread. */
+function renderPlugGage(r: ThreadResult | null): void {
+  const raw = convToNative(parseFloat($<HTMLInputElement>("gageWire").value));
+  const wireSet = Number.isFinite(raw) && raw > 0;
+  const g = r ? plugGage(r, wireSet ? raw : undefined) : { unavailable: "No internal thread to gage." };
+  const missing = "unavailable" in g;
+  setText("desig-gage", r?.designation ?? "—");
+  $("gage-unavailable").hidden = !missing;
+  $("gage-body").hidden = missing;
+  $("gage-note").hidden = missing;
+  if (missing) { setText("gage-unavailable", g.unavailable); return; }
+
+  setText("gage-wire-best", fmtGage(g.bestWire));
+  setText("gage-wire-min", fmtGage(g.minWire));
+  setText("gage-wire-max", fmtGage(g.maxWire));
+  for (const [key, m] of [["go", g.go], ["ng", g.notGo]] as const) {
+    for (const [dim, l] of [["mow", m.mow], ["pd", m.pitchDiameter], ["maj", m.majorDiameter]] as const) {
+      for (const end of ["min", "max"] as const) {
+        const id = `gage-${key}-${dim}-${end}`;
+        // With an unusable wire there is no meaningful measurement to aim for.
+        setText(id, dim === "mow" && !g.wireInRange ? "—" : fmtGage(l[end]));
+        if (dim === "mow") $(id).classList.toggle("changed", wireSet && g.wireInRange);
+      }
+    }
+  }
+  const warn = $("gage-warn");
+  warn.classList.toggle("hidden", g.wireInRange);
+  warn.textContent = g.wireInRange ? "" :
+    `⚠ Wire ${fmtGage(g.wire)} will not seat on the thread flanks. Use ${fmtGage(g.minWire)} to ${fmtGage(g.maxWire)}.`;
+
+  const notes = ["Class X gage tolerance. Over-wire sizes assume three equal wires and no lead-angle correction."];
+  if (g.tolerance.substituted) {
+    notes.push("This pitch is not in the inch Class X table, so the next finer pitch's tolerance is used.");
+  }
+  if (r?.internalLimitsComputed) {
+    notes.push(`NO-GO is based on a computed limit for this class or size, which can be off by about ${displayUnits() === "metric" ? "0.01 mm" : "0.0005 in"}. Check it against the standard before making a gage.`);
+  }
+  setText("gage-note", notes.join(" "));
 }
 
 /** Fill the tapered-pipe (NPT/NPTF/BSPT) display fields. */
@@ -504,6 +549,7 @@ function resetToDefaults(): void {
   $<HTMLInputElement>("coatTol").value = "";
   $<HTMLInputElement>("tmDia").value = "";
   $<HTMLInputElement>("tmFlat").value = "";
+  $<HTMLInputElement>("gageWire").value = "";
   $<HTMLInputElement>("sharpRoot").checked = false;
   $<HTMLInputElement>("useCoating").checked = false;
   const pick = (name: string, val: string): void => {
@@ -554,7 +600,7 @@ function init(): void {
     if (v !== "custom") applySize(currentSizes()[parseInt(v, 10)]);
     recompute();
   });
-  ["major", "tpi", "pitch", "starts", "loe", "percent", "altWire", "coatThk", "coatTol", "tmDia", "tmFlat"].forEach((id) =>
+  ["major", "tpi", "pitch", "starts", "loe", "percent", "altWire", "coatThk", "coatTol", "tmDia", "tmFlat", "gageWire"].forEach((id) =>
     $(id).addEventListener("input", () => {
       if (["major", "tpi", "pitch"].includes(id)) $<HTMLSelectElement>("size").value = "custom";
       // Thread-mill Ø / tip flat can't be negative.

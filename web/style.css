@@ -292,6 +292,16 @@ input[type="number"], input[type="text"] { background: var(--input-bg); }
 .dim-table.compact { margin: 8px 0; }
 .dim-table.compact th { text-align: left; }
 
+/* Plug gage panel: wires beside the GO / NO-GO table, stacked on narrow screens. */
+.gage-layout { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 40px; }
+.gage-layout[hidden] { display: none; }
+.gage-wires { flex: 0 1 320px; min-width: 0; }
+.gage-wires .field { margin-top: 12px; }
+.gage-table { margin: 0; }
+.gage-table thead th[colspan] { text-align: center; }
+.gage-table .gage-target td { font-weight: 700; }
+#gage-note, #gage-unavailable { text-align: center; }
+
 /* Changed-from-default highlight (yellow). */
 .changed { background: var(--changed-bg) !important; border-color: #d4ac00 !important; }
 .panel.changed { box-shadow: 0 0 0 2px #e8c500, 0 1px 3px rgba(0,0,0,0.18); }
@@ -324,9 +334,10 @@ input[type="number"], input[type="text"] { background: var(--input-bg); }
   #panel-external { order: 3; }
   .col-aside { order: 4; }
   #panel-tap, #panel-pipe { order: 5; }
-  #panel-coating { order: 6; }
-  #panel-starts { order: 7; }
-  #panel-notes { order: 8; }
+  #panel-gage { order: 6; }
+  #panel-coating { order: 7; }
+  #panel-starts { order: 8; }
+  #panel-notes { order: 9; }
   .header-inner { gap: 10px; }
   .sensei { width: 52px; height: 52px; }
   .install-btn { display: none !important; } /* desktop-only install button */

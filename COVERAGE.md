@@ -1,7 +1,7 @@
 # Coverage & Data Integrity
 
 ThreadBuddy reconstructs thread dimensions from public standards and validates them against the
-standards' published tables. The test suite currently has 313 passing checks; the in-app Notes panel
+standards' published tables. The test suite currently has 501 passing checks; the in-app Notes panel
 flags any value that is provisional.
 
 ## Validation anchors
@@ -28,7 +28,7 @@ flags any value that is provisional.
 | UN / UNC / UNF / UNEF / UNS | ASME B1.1-2003 | Validated | pitch, major, allowance per published rows |
 | UNR (rounded root) | ASME B1.1-2003 | Validated | shares the UN engine |
 | UNJ | SAE AS8879C-2003 | Geometry | controlled root radius 0.15011–0.18042P; increased minor diameters (basic height 0.5625H) |
-| Metric M / MS | ISO 965-1 / ASME B1.13M | Geometry | basic exact; tolerances ~1 µm vs ISO R40 table |
+| Metric M / MS | ISO 965-1 / ASME B1.13M | Geometry | basic exact; 6H pitch-dia tolerance from published values for common pitches, other tolerances computed (pitch-dia up to ~0.013 mm from the ISO table) |
 | Metric MJ | ASME B1.21M / ISO 5855 | Geometry | controlled root radius 0.15011–0.18042P; increased minor diameters |
 | Acme — GP / Centralizing / Stub | ASME B1.5-1997 | Geometry | tolerances provisional |
 | Whitworth — BSW / BSF | BS 84:1956 | Geometry | 55° form; tolerances provisional |
@@ -51,7 +51,8 @@ option, allowance, basic thread height; measurement over wires (best/max/min wir
 limits) with a user alternate wire that updates the main MOW; starts / pitch / lead with a
 lead-or-helix angle; length of engagement; tap drills with cut/form selection, a thread-percent
 target, and a nearest-standard-drill table; a coating/polishing panel (before/after, 4x rule, ±
-thickness tolerance band, internal/external); a Fusion PDO (Ø) field (diametric pitch-diameter
+thickness tolerance band, internal/external); GO / NO-GO plug gage sizes (Class X) with wire sizes and
+measurement over wires for 60° Unified, metric and STI internal threads; a Fusion PDO (Ø) field (diametric pitch-diameter
 offset for Autodesk Fusion's Thread toolpath, shown per hand — ideal-tool baseline = major − minor,
 or tool-adjusted by the NYC CNC method from a thread-mill Ø with an estimated or measured tip flat);
 inch or metric display; print; reset to default.
