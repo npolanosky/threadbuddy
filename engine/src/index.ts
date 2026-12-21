@@ -11,6 +11,7 @@ import { derivePipe } from "./core/pipe.js";
 
 export * from "./types.js";
 export { calculateCoating } from "./core/coating.js";
+export { plugGage, classXTolerance, type PlugGageResult, type PlugMember } from "./core/gage.js";
 export { CATALOG, catalogByFamily, type CatalogEntry } from "./data/catalog.js";
 export { bestWire, measurementOverWires, wireConstant } from "./core/geometry.js";
 

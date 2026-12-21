@@ -57,6 +57,15 @@ Our own source code is MIT-licensed (see `LICENSE`).
 | STI — Screw Thread Insert (Unified & Metric) | ASME B18.29.1-2010 (inch) / B18.29.2M-2005 (metric); **primary source: Stanley Heli-Coil HC-2000 Rev 11 catalog, Tables VII/VIII (tapped-hole limits) & V/VI (drills)**; cross-verified with AmesWeb B18.29.1 table (inch 2B, exact match) and the D′ = D+1.299038·p basic-dimension formula. Where HC-2000 lists a size, its values are authoritative. Note: M3/M4/M5 minorMax = 3.248/4.332/5.374 per HC-2000 Rev 11 (a secondary "Vargus PDF" gives 3.220/4.292/5.334 — not used). #0-80 is not a catalogued STI size |
 | Pg — Metric Conduit | DIN 40430-1971 |
 
+## Plug gage panel
+
+- **Formulas:** ASME B1.2 as listed in Machinery's Handbook 31, Table 5. GO: minimum internal pitch and
+  major diameters, tolerance plus. NOT GO (HI): maximum internal pitch diameter, and that value + H/2
+  for the major diameter, tolerance minus.
+- **Class X tolerances:** inch table in the PMC/Mercury gage catalog, p. 32. ASME B1.16M's metric table was
+  not available, so metric pitches use the next finer inch row, converted to mm.
+- **Cross-check:** Walden Gage thread reference chart (47 inch sizes in 2B and 3B, 38 metric sizes in 6H).
+
 ## Data-integrity methodology
 
 Integrity is the top priority. Every computed value is checked two ways:

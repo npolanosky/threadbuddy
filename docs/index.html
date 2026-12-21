@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ThreadBuddy — Screw Thread Calculator</title>
-    <meta name="description" content="Open, cross-platform screw-thread dimension calculator for machining." />
+    <meta name="description" content="Open, cross-platform screw-thread dimension calculator for machining." />
     <link rel="manifest" href="./manifest.webmanifest" />
     <meta name="theme-color" content="#2f4a2e" />
     <link rel="icon" type="image/png" href="./favicon-48.png" />
@@ -14,8 +14,8 @@
       // Apply the saved theme before first paint to avoid a light flash.
       try { if (localStorage.getItem("threadbuddy-theme") === "dark") document.documentElement.setAttribute("data-theme", "dark"); } catch (e) {}
     </script>
-    <script type="module" crossorigin src="./assets/index-ClBR9H4Y.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-D8VHwDOl.css">
+    <script type="module" crossorigin src="./assets/index-znOMuejg.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-vhfNe1K6.css">
   </head>
   <body>
     <header class="app-header">
@@ -231,6 +231,35 @@
         </section>
       </div>
 
+      <!-- ===== GAGE BAND: plug gages for the internal thread ===== -->
+      <section class="panel result std-only" id="panel-gage">
+        <h2>Make a Plug Gage <span class="desig" id="desig-gage">—</span></h2>
+        <p class="src" id="gage-unavailable" hidden></p>
+        <div class="gage-layout" id="gage-body">
+          <div class="gage-wires">
+            <div class="mini-grid">
+              <div><span>Best wire</span><output id="gage-wire-best">—</output></div>
+              <div><span>Smallest usable</span><output id="gage-wire-min">—</output></div>
+              <div><span>Largest usable</span><output id="gage-wire-max">—</output></div>
+            </div>
+            <label class="field"><span>Wire you have (updates over-wire sizes)</span><input id="gageWire" type="number" step="any" min="0" placeholder="best" /></label>
+            <p class="tm-warn hidden" id="gage-warn"></p>
+          </div>
+          <table class="dim-table gage-table">
+            <thead>
+              <tr><th></th><th colspan="2">GO</th><th colspan="2">NO-GO</th></tr>
+              <tr><th></th><th>Min</th><th>Max</th><th>Min</th><th>Max</th></tr>
+            </thead>
+            <tbody>
+                <tr class="gage-target"><th>Over 3 wires</th><td id="gage-go-mow-min">—</td><td id="gage-go-mow-max">—</td><td id="gage-ng-mow-min">—</td><td id="gage-ng-mow-max">—</td></tr>
+                <tr><th>Pitch dia</th><td id="gage-go-pd-min">—</td><td id="gage-go-pd-max">—</td><td id="gage-ng-pd-min">—</td><td id="gage-ng-pd-max">—</td></tr>
+                <tr><th>Major dia</th><td id="gage-go-maj-min">—</td><td id="gage-go-maj-max">—</td><td id="gage-ng-maj-min">—</td><td id="gage-ng-maj-max">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="src" id="gage-note"></p>
+      </section>
+
       <!-- ===== BOTTOM BAND (2 columns): Notes | Coating ===== -->
       <div class="band-bottom">
         <section class="panel control" id="panel-notes">
@@ -279,6 +308,6 @@
     <footer class="app-footer">
       <p>Provisional thread families are flagged in the Notes panel. See COVERAGE.md and PROVENANCE.md.</p>
     </footer>
-
+
   </body>
 </html>

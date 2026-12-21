@@ -90,6 +90,24 @@ function td1Grade6Minor(P: number): number {
   return 0.23 * Math.pow(P, 2 / 3) + 0.16 * P;
 }
 
+/**
+ * Published internal pitch-diameter tolerance TD2 for 6H, in µm, keyed by ISO 965-1 diameter range
+ * (over, up to and including, mm) then pitch. The formula below strays up to 13 µm from these, which
+ * is more than a gage maker's whole tolerance. Values cross-checked against a published 6H GO/NO-GO
+ * plug chart (see engine/tests/chart.test.ts).
+ */
+const TD2_6H: [number, number, Record<string, number>][] = [
+  [1.4, 2.8, { "0.35": 85, "0.4": 90, "0.45": 95 }],
+  [2.8, 5.6, { "0.5": 100, "0.6": 112, "0.7": 118, "0.8": 125 }],
+  [5.6, 11.2, { "0.75": 132, "1": 150, "1.25": 160, "1.5": 180 }],
+  [11.2, 22.4, { "1": 160, "1.25": 180, "1.5": 190, "1.75": 200, "2": 212, "2.5": 224 }],
+  [22.4, 45, { "1.5": 200, "2": 224, "3": 265, "3.5": 280, "4": 300 }],
+];
+function publishedTD2(d: number, P: number): number | undefined {
+  const um = TD2_6H.find(([over, to]) => d > over && d <= to)?.[2][String(P)];
+  return um === undefined ? undefined : um / 1000;
+}
+
 /** Parse a metric class such as "6g", "6H", "5g6g", "4H5H". Returns pitch-dia grade+position. */
 function parseMetricClass(cls: string): { grade: number; position: string; external: boolean } {
   const m = cls.match(/^(\d)([a-hA-H])/);
@@ -129,6 +147,7 @@ export function deriveMetric(input: ThreadInput): ThreadResult {
   };
 
   const factor = GRADE_FACTOR[grade] ?? 1;
+  let internalLimitsComputed = false;
 
   if (external) {
     const es = esExternal(position, P);
@@ -143,20 +162,26 @@ export function deriveMetric(input: ThreadInput): ThreadResult {
     notes.push("Metric crest tolerances computed (may differ ~1 µm from ISO R40 table).");
   } else {
     const ei = eiInternal(position, P);
-    const td2 = roundMetric(td2grade6(P, D) * factor * 1.32); // internal/external ratio ~1.32
+    const published =
+      grade === 6 && (input.family === "M" || input.family === "MJ") ? publishedTD2(D, P) : undefined;
+    internalLimitsComputed = published === undefined;
+    const td2 = published ?? roundMetric(td2grade6(P, D) * factor * 1.32); // internal/external ratio ~1.32
     const td1 = roundMetric(td1Grade6Minor(P) * factor);
     const pdMin = roundMetric(basicPitch + ei);
     pitchDiameter.internal = { max: roundMetric(pdMin + td2), min: pdMin };
     const minorMin = roundMetric(basicMinorInternal + ei);
     minorDiameter.internal = { max: roundMetric(minorMin + td1), min: minorMin };
     majorDiameter.internal = { max: NaN, min: roundMetric(D + ei) };
-    notes.push("Metric tolerances computed (may differ ~1 µm from ISO R40 table).");
+    notes.push(published === undefined
+      ? "Internal pitch-diameter tolerance computed (can differ from the ISO 965-1 table by about 0.01 mm); minor-diameter tolerance also computed."
+      : "Internal pitch-diameter tolerance from published 6H values; minor-diameter tolerance computed.");
 
     // STI tapped-hole limits are stored from ASME B18.29.2M (classes 5H / 4H5H), which do not
     // follow the standard metric grade formulas — override the computed internal limits.
     if (isSTI) {
       const lim = stiLimitsFor("STI_M", nominalD, P);
       if (lim) {
+        internalLimitsComputed = false;
         const tight = input.classOfFit.toUpperCase() === "4H5H";
         pitchDiameter.internal = { max: tight ? lim.pitchMaxTight : lim.pitchMaxLoose, min: lim.pitchMin };
         minorDiameter.internal = { max: lim.minorMax, min: lim.minorMin };
@@ -228,6 +253,7 @@ export function deriveMetric(input: ThreadInput): ThreadResult {
     flatAtRoot,
     rootRadius,
     wires,
+    internalLimitsComputed,
     tapDrill: tapDrillInfo ? roundMetric(tapDrillInfo.theoretical) : undefined,
     tapDrillInfo,
     notes,

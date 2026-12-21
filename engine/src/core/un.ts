@@ -9,7 +9,7 @@
  */
 
 import type { ThreadInput, ThreadResult, Limits } from "../types.js";
-import { roundInch, cbrt } from "./round.js";
+import { roundInch, roundTo, cbrt } from "./round.js";
 import {
   fundamentalHeight,
   leadAngleDeg,
@@ -28,7 +28,9 @@ const MINOR_EXT_COEFF = 1.299038106; // external minor (flat root) = D - 1.29903
 const MINOR_EXT_SHARP = 1.7320508076; // external minor (sharp root) = D - 2H = D - 1.732051 p
 
 function pdTol2A(d: number, p: number, le: number): number {
-  return 0.0015 * cbrt(d) + 0.0015 * Math.sqrt(le) + 0.015 * cbrt(p * p);
+  // Each term is rounded to 6 places before summing; without this 1/4-20 2B and 6-32 3B land
+  // 0.0001" away from the published maximum pitch diameters.
+  return roundTo(0.0015 * cbrt(d), 6) + roundTo(0.0015 * Math.sqrt(le), 6) + roundTo(0.015 * cbrt(p * p), 6);
 }
 
 const EXT_PD_CLASS_FACTOR: Record<string, number> = { "1A": 1.5, "2A": 1.0, "3A": 0.75 };
@@ -89,6 +91,7 @@ export function deriveUN(input: ThreadInput): ThreadResult {
   if (isSTI) notes.push(`STI tapped hole per ASME B18.29.1: basic major enlarged to D' = ${roundInch(D)}" (nominal ${nominalD}" + 1.299038p) to accept the insert wire. Internal limits are tabulated; the external column shows the equivalent enlarged (gauge/plug) thread.`);
 
   let wires: ThreadResult["wires"];
+  let internalLimitsComputed = false;
 
   if (external) {
     const pdTol = roundInch(tol2A * (EXT_PD_CLASS_FACTOR[cls] ?? 1));
@@ -136,6 +139,7 @@ export function deriveUN(input: ThreadInput): ThreadResult {
         minorDiameter.internal = { max: lim.minorMax, min: lim.minorMin } as Limits;
         majorDiameter.internal = { max: NaN, min: lim.majorMin } as Limits;
       } else {
+        internalLimitsComputed = true;
         notes.push("STI size not in the ASME B18.29.1 table — internal limits are computed, not tabulated.");
       }
     }
@@ -170,6 +174,7 @@ export function deriveUN(input: ThreadInput): ThreadResult {
     flatAtRoot,
     rootRadius,
     wires,
+    internalLimitsComputed,
     tapDrill: tapDrillInfo ? roundInch(tapDrillInfo.theoretical) : undefined,
     tapDrillInfo,
     notes,
