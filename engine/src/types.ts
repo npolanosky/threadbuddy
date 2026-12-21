@@ -143,6 +143,8 @@ export interface ThreadResult {
   /** Root radius limits (native units) for rounded-root forms. */
   rootRadius?: Limits;
   wires?: WireResult;
+  /** True when internal limits come from an approximating formula rather than published values. */
+  internalLimitsComputed?: boolean;
   /** Recommended tap drill diameter for the internal thread, if applicable. */
   tapDrill?: number;
   /** Detailed tap-drill recommendation with a table of candidate drills. */
